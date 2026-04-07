@@ -1,0 +1,32 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.api.v1 import auth
+from app.core.database import engine
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup: create tables if not exists (dev convenience, Alembic handles prod)
+    from app.models.user import Base  # noqa: F401
+    from app.models.resume import Resume  # noqa: F401
+    from app.models.job import Job  # noqa: F401
+    from app.models.result import Result  # noqa: F401
+    from app.models.subscription import Subscription  # noqa: F401
+
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    yield
+    # Shutdown
+    await engine.dispose()
+
+
+app = FastAPI(
+    title="AI Resume Optimizer API",
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+# Include routers
+app.include_router(auth.router, prefix="/api/v1")
