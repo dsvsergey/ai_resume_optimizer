@@ -10,6 +10,7 @@ from app.models.user import Base
 
 
 class SubscriptionStatus(str, enum.Enum):
+    PENDING = "pending"   # customer created in Stripe, checkout not yet completed
     ACTIVE = "active"
     CANCELED = "canceled"
     PAST_DUE = "past_due"

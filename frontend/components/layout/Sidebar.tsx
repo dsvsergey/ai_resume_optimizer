@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import {
   LayoutDashboard,
   FileText,
@@ -10,6 +11,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BottomNav } from "./BottomNav";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -20,6 +22,12 @@ const navItems = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { data: session } = useSession();
+
+  const userName = session?.user?.name ?? "User";
+  const userEmail = session?.user?.email ?? "";
+  const userPlan = (session?.user?.plan ?? "FREE").toUpperCase();
+  const avatarLetter = userName.charAt(0).toUpperCase();
 
   return (
     <>
@@ -44,11 +52,11 @@ export function Sidebar() {
                 className={cn(
                   "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150",
                   isActive
-                    ? "bg-accent/10 text-accent border-l-2 border-accent"
+                    ? "border-l-2 border-accent bg-accent/10 text-accent"
                     : "text-text-secondary hover:bg-bg-hover hover:text-text-primary",
                 )}
               >
-                <item.icon className="h-5 w-5" />
+                <item.icon className="h-5 w-5 shrink-0" />
                 {item.label}
               </Link>
             );
@@ -63,31 +71,38 @@ export function Sidebar() {
             className={cn(
               "flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150",
               pathname === "/billing" || pathname.startsWith("/billing/")
-                ? "bg-accent/10 text-accent border-l-2 border-accent"
+                ? "border-l-2 border-accent bg-accent/10 text-accent"
                 : "text-text-secondary hover:bg-bg-hover hover:text-text-primary",
             )}
           >
             <div className="flex items-center gap-3">
-              <CreditCard className="h-5 w-5" />
+              <CreditCard className="h-5 w-5 shrink-0" />
               Billing
             </div>
-            <span className="rounded-full bg-bg-border px-2 py-0.5 text-xs font-medium text-text-secondary">
-              FREE
+            <span
+              className={cn(
+                "rounded-full px-2 py-0.5 text-xs font-medium",
+                userPlan === "PAID"
+                  ? "border border-accent/30 bg-accent/10 text-accent"
+                  : "bg-bg-border text-text-secondary",
+              )}
+            >
+              {userPlan === "PAID" ? "PRO" : "FREE"}
             </span>
           </Link>
         </nav>
 
-        {/* User info (bottom) */}
+        {/* User info */}
         <div className="border-t border-bg-border p-4">
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-full bg-accent/20" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/20 text-sm font-semibold text-accent">
+              {avatarLetter}
+            </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-text-primary">
-                User
+                {userName}
               </p>
-              <p className="truncate text-xs text-text-secondary">
-                user@example.com
-              </p>
+              <p className="truncate text-xs text-text-secondary">{userEmail}</p>
             </div>
           </div>
         </div>
@@ -95,7 +110,7 @@ export function Sidebar() {
 
       {/* Tablet sidebar — icon-only on lg (768–1279px) */}
       <aside className="hidden lg:flex xl:hidden w-16 flex-col items-center border-r border-bg-border bg-bg-surface py-4">
-        {/* Logo */}
+        {/* Logo mark */}
         <div className="mb-6 flex h-8 w-8 items-center justify-center rounded-lg bg-accent/20">
           <span className="text-sm font-bold text-accent">R</span>
         </div>
@@ -121,8 +136,31 @@ export function Sidebar() {
               </Link>
             );
           })}
+
+          <div className="my-2 w-8 border-t border-bg-border" />
+
+          <Link
+            href="/billing"
+            className={cn(
+              "flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-150",
+              pathname.startsWith("/billing")
+                ? "bg-accent/10 text-accent"
+                : "text-text-secondary hover:bg-bg-hover hover:text-text-primary",
+            )}
+            title="Billing"
+          >
+            <CreditCard className="h-5 w-5" />
+          </Link>
         </nav>
+
+        {/* Avatar */}
+        <div className="mt-auto flex h-8 w-8 items-center justify-center rounded-full bg-accent/20 text-sm font-semibold text-accent">
+          {avatarLetter}
+        </div>
       </aside>
+
+      {/* Mobile: BottomNav */}
+      <BottomNav />
     </>
   );
 }

@@ -24,7 +24,7 @@ export default async function AppLayout({
   return (
     <div className="flex h-screen bg-bg">
       <Sidebar />
-      <main className="flex-1 overflow-auto p-6 animate-fade-in">
+      <main className="flex-1 overflow-auto p-6 pb-20 animate-fade-in md:pb-6">
         {children}
       </main>
     </div>

@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.v1 import auth
+from app.api.v1 import auth, billing, export, job, logs, optimize, rag, resume, tasks, tests
 from app.core.database import engine
 
 
@@ -28,5 +28,20 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Include routers
+# Include all routers
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(resume.router, prefix="/api/v1")
+app.include_router(job.router, prefix="/api/v1")
+app.include_router(optimize.router, prefix="/api/v1")
+app.include_router(tasks.router, prefix="/api/v1")
+app.include_router(export.router, prefix="/api/v1")
+app.include_router(billing.router, prefix="/api/v1")
+app.include_router(rag.router, prefix="/api/v1")
+app.include_router(tests.router, prefix="/api/v1")
+app.include_router(logs.router, prefix="/api/v1")
+
+
+@app.get("/health")
+async def health_check():
+    """Health check endpoint."""
+    return {"status": "ok"}
