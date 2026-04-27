@@ -42,7 +42,7 @@ async def parse_resume_with_llm(
     Uses the model from TASK_MODEL_MAP for the user's plan.
     """
     model = require_model("parse_resume", plan)
-    prompt = PARSE_RESUME_PROMPT.format(resume_text=text[:4000])
+    prompt = PARSE_RESUME_PROMPT.replace("{resume_text}", text[:4000])
 
     raw = await call_llm(
         model,

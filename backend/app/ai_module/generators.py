@@ -43,12 +43,13 @@ async def generate_cover_letter(
     """
     model = require_model("cover_letter", plan)
 
-    prompt = COVER_LETTER_PROMPT.format(
-        candidate_name=candidate_name or "the candidate",
-        job_title=job_title or "the position",
-        company_name=company_name or "your company",
-        skills=", ".join(skills[:10]),
-        requirements=str(requirements)[:1000],
+    prompt = (
+        COVER_LETTER_PROMPT
+        .replace("{candidate_name}", candidate_name or "the candidate")
+        .replace("{job_title}", job_title or "the position")
+        .replace("{company_name}", company_name or "your company")
+        .replace("{skills}", ", ".join(skills[:10]))
+        .replace("{requirements}", str(requirements)[:1000])
     )
 
     return await call_llm(
@@ -72,9 +73,10 @@ async def generate_interview_qa(
     """
     model = require_model("interview_prep", plan)
 
-    prompt = INTERVIEW_QA_PROMPT.format(
-        requirements=str(requirements)[:1000],
-        background=candidate_background[:2000],
+    prompt = (
+        INTERVIEW_QA_PROMPT
+        .replace("{requirements}", str(requirements)[:1000])
+        .replace("{background}", candidate_background[:2000])
     )
 
     raw = await call_llm(

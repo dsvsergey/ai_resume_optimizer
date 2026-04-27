@@ -42,10 +42,11 @@ async def rewrite_resume(
     """
     model = require_model("rewrite_resume", plan)
 
-    prompt = REWRITE_RESUME_PROMPT.format(
-        original_resume=original_text[:6000],
-        job_requirements=str(job_requirements)[:2000],
-        missing_skills=", ".join(missing_skills),
+    prompt = (
+        REWRITE_RESUME_PROMPT
+        .replace("{original_resume}", original_text[:6000])
+        .replace("{job_requirements}", str(job_requirements)[:2000])
+        .replace("{missing_skills}", ", ".join(missing_skills))
     )
 
     return await call_llm(

@@ -49,4 +49,6 @@ coverage/
 tmp/
 temp/
 *.tmp
-step*.md
+step*.mdsystem_prompt.md
+CLAUDE.md
+QWEN.md

@@ -52,7 +52,7 @@ async def analyze_job(
         }
     """
     model = require_model("analyze_job", plan)
-    prompt = ANALYZE_JOB_PROMPT.format(job_text=job_text[:5000])
+    prompt = ANALYZE_JOB_PROMPT.replace("{job_text}", job_text[:5000])
 
     raw = await call_llm(
         model,
@@ -89,9 +89,10 @@ async def perform_gap_analysis(
         }
     """
     model = require_model("gap_analysis", plan)
-    prompt = GAP_ANALYSIS_PROMPT.format(
-        candidate_skills=", ".join(candidate_skills),
-        required_skills=", ".join(required_skills),
+    prompt = (
+        GAP_ANALYSIS_PROMPT
+        .replace("{candidate_skills}", ", ".join(candidate_skills))
+        .replace("{required_skills}", ", ".join(required_skills))
     )
 
     raw = await call_llm(

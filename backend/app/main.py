@@ -1,19 +1,32 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import auth, billing, export, job, logs, optimize, rag, resume, tasks, tests
+from app.api.v1 import (
+    auth,
+    billing,
+    export,
+    job,
+    logs,
+    optimize,
+    rag,
+    resume,
+    tasks,
+    tests,
+)
+from app.core.config import settings
 from app.core.database import engine
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup: create tables if not exists (dev convenience, Alembic handles prod)
-    from app.models.user import Base  # noqa: F401
-    from app.models.resume import Resume  # noqa: F401
-    from app.models.job import Job  # noqa: F401
-    from app.models.result import Result  # noqa: F401
-    from app.models.subscription import Subscription  # noqa: F401
+    from app.models.user import Base
+    from app.models.resume import Resume
+    from app.models.job import Job
+    from app.models.result import Result
+    from app.models.subscription import Subscription
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -26,6 +39,14 @@ app = FastAPI(
     title="AI Resume Optimizer API",
     version="0.1.0",
     lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.FRONTEND_URL],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # Include all routers

@@ -146,15 +146,18 @@ class WorkerSettings:
     functions = [optimize_resume_task]
     redis_settings = RedisSettings.from_dsn(settings.REDIS_URL)
 
-    async def on_startup(self, ctx: dict):
+    @staticmethod
+    async def on_startup(ctx: dict):
         from app.core.database import async_session_factory
 
         ctx["session_factory"] = async_session_factory
 
-    async def on_shutdown(self, ctx: dict):
+    @staticmethod
+    async def on_shutdown(ctx: dict):
         pass
 
-    async def on_job_start(self, ctx: dict):
+    @staticmethod
+    async def on_job_start(ctx: dict):
         from app.core.cache import get_redis
 
         session_factory = ctx.get("session_factory")
@@ -163,7 +166,8 @@ class WorkerSettings:
 
         ctx["redis"] = await get_redis()
 
-    async def on_job_end(self, ctx: dict):
+    @staticmethod
+    async def on_job_end(ctx: dict):
         db = ctx.get("db")
         if db:
             await db.close()
